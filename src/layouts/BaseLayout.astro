@@ -1,0 +1,84 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  active?: 'home' | 'poems' | 'fiction' | 'projects' | 'travel' | 'notes' | 'about';
+}
+
+const { title = '白杨 · ТОПОЛЬ', active = 'home' } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN" data-tone="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fontsapi.zeoseven.com/256/main/result.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700&family=Unbounded:wght@400;700;800&family=ZCOOL+QingKe+HuangYou&display=swap">
+<script is:inline src="/site.js"></script>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="star" viewBox="0 0 100 100"><polygon points="50,3 61,38 98,38 68,60 79,95 50,73 21,95 32,60 2,38 39,38"/></symbol>
+    <symbol id="corner" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M40 0 L40 40 L0 0 Z"/><path d="M40 10 L30 0"/><path d="M40 20 L20 0"/><path d="M40 30 L10 0"/><circle cx="33" cy="7" r="3" fill="currentColor"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="page">
+    <a class="logo" href="/">
+      <span class="mark"><svg><use href="#star"/></svg></span>
+      <span><b>白杨</b><small class="cyr only-day">ТОПОЛЬ · BLOG</small><small class="cyr only-night">НОЧЬ · 暗夜卷</small></span>
+    </a>
+    <nav class="menu" aria-label="主导航">
+      <a href="/" aria-current={active === 'home' ? 'page' : undefined}>首页<small class="cyr">Главная</small></a>
+      <a href="/poems/" aria-current={active === 'poems' ? 'page' : undefined}>诗<small class="cyr">Стихи</small></a>
+      <a href="/fiction/" aria-current={active === 'fiction' ? 'page' : undefined}>小说<small class="cyr">Проза</small></a>
+      <a href="/projects/" aria-current={active === 'projects' ? 'page' : undefined}>代码<small class="cyr">Код</small></a>
+      <a href="/travel/" aria-current={active === 'travel' ? 'page' : undefined}>行旅<small class="cyr">Путь</small></a>
+      <a href="/notes/" aria-current={active === 'notes' ? 'page' : undefined}>随笔<small class="cyr">Заметки</small></a>
+      <a href="/about/" aria-current={active === 'about' ? 'page' : undefined}>关于<small class="cyr">О себе</small></a>
+    </nav>
+    <button class="tone" type="button" aria-label="切换昼/夜">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      <span class="tone-label">入夜</span>
+    </button>
+  </div>
+</header>
+
+<slot />
+
+<footer class="foot">
+  <div class="atlas" aria-hidden="true"></div>
+  <div class="page">
+    <div><b>白杨</b><p style="margin-top:12px">世界宽敞，而且明亮。<br>一个写诗、写字、写代码的个人博客。</p></div>
+    <div>
+      <h4 class="cyr">Разделы</h4>
+      <ul>
+        <li><a href="/poems/">诗</a></li>
+        <li><a href="/fiction/">小说</a></li>
+        <li><a href="/projects/">代码</a></li>
+        <li><a href="/travel/">行旅</a></li>
+        <li><a href="/notes/">随笔</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="cyr">Связь</h4>
+      <ul>
+        <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a></li>
+        <li><a href="/about/">关于与联系</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="page bottom"><span>© 2020—2026 · 白杨 · CC BY-NC-ND 4.0</span><span class="cyr">Сделано с любовью</span></div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const items = await getCollection('travel', ({ data }) => !data.hidden);
+  return items.map((item) => ({ params: { id: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const { Content } = await render(item);
+---
+<BaseLayout title={`${item.data.title} · 行旅 · 白杨`} active="travel">
+  <section class="post-head">
+    <div class="page">
+      <div class="crumbs"><a href="/">首页</a> / <a href="/travel/">行旅</a></div>
+      <h1>{item.data.title}</h1>
+      <div class="cyr">Путь</div>
+      <div class="post-meta">
+        {item.data.date && <span>{item.data.date}</span>}
+        {item.data.location && <span>{item.data.location}</span>}
+      </div>
+    </div>
+  </section>
+  <div class="atlas" aria-hidden="true"></div>
+
+  <main class="page">
+    <article class="post">
+      <aside>
+        <dl>
+          <dt class="cyr">Дата</dt><dd>{item.data.date || '未注日期'}</dd>
+          {item.data.location && (<><dt class="cyr">Место</dt><dd>{item.data.location}</dd></>)}
+          <dt class="cyr">Раздел</dt><dd>行旅</dd>
+        </dl>
+      </aside>
+      <div class="prose">
+        {item.data.cover && <img src={item.data.cover} alt={item.data.title} />}
+        <Content />
+      </div>
+    </article>
+  </main>
+</BaseLayout>

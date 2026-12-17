@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const poems = (await getCollection('poems', ({ data }) => !data.hidden)).sort((a, b) => a.data.order - b.data.order);
+const themes = ['全部', '心绪', '山川', '祈祷', '叙事', '断章'] as const;
+
+const counts: Record<string, number> = { 全部: poems.length };
+for (const p of poems) {
+  counts[p.data.theme] = (counts[p.data.theme] || 0) + 1;
+}
+---
+<BaseLayout title="诗 · 白杨" active="poems">
+  <section class="page-banner">
+    <div class="page">
+      <div>
+        <div class="cyr accent">Стихи · 2020 — 2026</div>
+        <h1>诗</h1>
+        <p>已从《苔庭诗帖》完整导入全部 {poems.length} 首诗稿，逐行保留原稿的空格与断行。</p>
+      </div>
+      <div class="stat">共 <span id="visible-count">{poems.length}</span> / {poems.length} 首</div>
+    </div>
+  </section>
+  <div class="atlas" aria-hidden="true"></div>
+
+  <main class="page">
+    <div class="filter-bar">
+      <div class="filter-pills" role="group" aria-label="按主题筛选">
+        {themes.map((t, i) => (
+          <button class="pill" type="button" data-theme={t} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {t}<span class="cnt">{counts[t] || 0}</span>
+          </button>
+        ))}
+      </div>
+      <input id="poem-search" class="search-input" type="search" placeholder="搜索诗题或诗句…" aria-label="搜索诗稿">
+    </div>
+
+    <div class="poem-grid" id="poem-grid">
+      {poems.map((p) => (
+        <a
+          class="card poem"
+          href={`/poems/${p.id}/`}
+          data-theme={p.data.theme}
+          data-search={`${p.data.title} ${p.data.excerpt} ${p.data.date}`.toLowerCase()}
+        >
+          <div class="band">
+            <span>{p.data.theme}</span>
+            <span class="cyr">№ {String(p.data.order).padStart(2, '0')}</span>
+          </div>
+          <div class="body">
+            <h3>{p.data.title}</h3>
+            <p class="excerpt">{p.data.excerpt || (p.body || '').split('\n')[0]}</p>
+            <div class="meta">
+              <span>{p.data.date || '未注日期'}</span>
+              <span class="go">→</span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+    <p id="poem-empty" class="poem-empty" hidden>没有找到匹配的诗稿。</p>
+  </main>
+
+  <script is:inline>
+    (function () {
+      var pills = document.querySelectorAll('.pill[data-theme]');
+      var input = document.getElementById('poem-search');
+      var cards = document.querySelectorAll('#poem-grid .card');
+      var counter = document.getElementById('visible-count');
+      var empty = document.getElementById('poem-empty');
+      var activeTheme = '全部';
+
+      function update() {
+        var q = (input ? input.value : '').trim().toLowerCase();
+        var shown = 0;
+        cards.forEach(function (card) {
+          var matchTheme = activeTheme === '全部' || card.dataset.theme === activeTheme;
+          var matchQuery = !q || (card.dataset.search || '').indexOf(q) !== -1;
+          var ok = matchTheme && matchQuery;
+          card.style.display = ok ? '' : 'none';
+          if (ok) shown++;
+        });
+        if (counter) counter.textContent = String(shown);
+        if (empty) empty.hidden = shown > 0;
+      }
+
+      pills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          activeTheme = pill.dataset.theme || '全部';
+          pills.forEach(function (b) { b.setAttribute('aria-pressed', b === pill ? 'true' : 'false'); });
+          update();
+        });
+      });
+
+      if (input) input.addEventListener('input', update);
+    })();
+  </script>
+</BaseLayout>

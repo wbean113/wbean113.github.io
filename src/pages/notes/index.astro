@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const items = (await getCollection('notes', ({ data }) => !data.hidden)).sort((a, b) => b.data.date.localeCompare(a.data.date));
+---
+<BaseLayout title="随笔 · 白杨" active="notes">
+  <section class="page-banner">
+    <div class="page">
+      <div>
+        <div class="cyr accent">Заметки</div>
+        <h1>随笔</h1>
+        <p>日记、札记与未完成的句子。在 src/content/notes/ 新建 .md 文件即可添入新页。</p>
+      </div>
+      <div class="stat">共 {items.length} 篇</div>
+    </div>
+  </section>
+  <div class="atlas" aria-hidden="true"></div>
+
+  <main class="page" style="padding-top:44px">
+    <div class="poem-grid">
+      {items.map((item) => (
+        <a class="card notes" href={`/notes/${item.id}/`}>
+          <div class="band"><span>{item.data.mood}</span><span class="cyr">Заметки</span></div>
+          <div class="body">
+            <svg class="corner"><use href="#corner"/></svg>
+            <h3>{item.data.title}</h3>
+            <p class="excerpt">{item.data.excerpt}</p>
+            <div class="meta"><span>{item.data.date}</span><span class="go">→</span></div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

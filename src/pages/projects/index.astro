@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+const items = await getCollection('projects', ({ data }) => !data.hidden);
+const rendered = await Promise.all(
+  items.map(async (item) => ({ item, ...(await render(item)) }))
+);
+---
+<BaseLayout title="代码 · 白杨" active="projects">
+  <section class="page-banner">
+    <div class="page">
+      <div>
+        <div class="cyr accent">Код · Техническое приложение</div>
+        <h1>代码</h1>
+        <p>软件项目、工具与实验记录。所有外部 GitHub 仓库链接在静态网站中均可直接跳转。</p>
+      </div>
+      <div class="stat">共 {items.length} 项</div>
+    </div>
+  </section>
+  <div class="atlas" aria-hidden="true"></div>
+
+  <main class="page" style="padding-top:44px">
+    <div class="poem-grid">
+      {rendered.map(({ item, Content }) => (
+        <article class="card code">
+          <div class="band"><span>代码</span><span class="cyr">Код</span></div>
+          <div class="body">
+            <h3>{item.data.title}</h3>
+            <p class="excerpt">{item.data.excerpt}</p>
+            <div class="term"><span class="p">$</span> {item.data.stack.join(' · ')}
+<span class="g">✓</span> {item.data.status} · {item.data.date}</div>
+            <div class="prose" style="font-size:14px;margin-top:14px;color:var(--ink-2)">
+              <Content />
+            </div>
+            <div class="meta">
+              {item.data.repo ? (
+                <a href={item.data.repo} target="_blank" rel="noopener" style="color:var(--apricot);border-bottom:1px solid currentColor">GitHub 仓库 ↗</a>
+              ) : (
+                <span>{item.data.date}</span>
+              )}
+              {item.data.demo && (
+                <a href={item.data.demo} target="_blank" rel="noopener">在线演示 ↗</a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

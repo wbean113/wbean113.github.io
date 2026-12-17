@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const items = (await getCollection('fiction', ({ data }) => !data.hidden)).sort((a, b) => b.data.date.localeCompare(a.data.date));
+---
+<BaseLayout title="小说 · 白杨" active="fiction">
+  <section class="page-banner">
+    <div class="page">
+      <div>
+        <div class="cyr accent">Проза</div>
+        <h1>小说</h1>
+        <p>中短篇与连载章节。在 src/content/fiction/ 中新建 Markdown 文件即可自动发布新章节。</p>
+      </div>
+      <div class="stat">共 {items.length} 篇</div>
+    </div>
+  </section>
+  <div class="atlas" aria-hidden="true"></div>
+
+  <main class="page" style="padding-top:44px">
+    <div class="poem-grid">
+      {items.map((item) => (
+        <a class="card fiction" href={`/fiction/${item.id}/`}>
+          <div class="band"><span>小说</span><span class="cyr">Проза</span></div>
+          <div class="body">
+            <h3>{item.data.title}</h3>
+            <p class="excerpt">{item.data.excerpt}</p>
+            <div class="meta">
+              <span>{item.data.chapter || item.data.date} {item.data.words ? `· ${item.data.words}` : ''}</span>
+              <span class="go">→</span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,15 @@
+{
+  "name": "topol-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "import:poems": "node scripts/import-poems.mjs",
+    "studio": "node tools/studio.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.18.2"
+  }
+}

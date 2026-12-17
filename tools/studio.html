@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白杨 · 本地写作台</title>
+<link rel="stylesheet" href="https://fontsapi.zeoseven.com/256/main/result.css">
+<style>
+:root {
+  --sand: #ebdfc6;
+  --sand-2: #e2d3b4;
+  --card: #f6efe0;
+  --ink: #1d1a16;
+  --ink-2: #4f483d;
+  --ink-3: #857a68;
+  --red: #c8321e;
+  --turq: #1f8a86;
+  --apricot: #eaa233;
+  --line: rgba(29, 26, 22, .16);
+  --serif: "Huiwen-mincho", "Noto Serif SC", "Songti SC", serif;
+  --sans: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", "Consolas", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--sand);
+  color: var(--ink);
+  font: 400 15px/1.6 var(--sans);
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.topbar {
+  background: var(--card);
+  border-bottom: 2px solid var(--ink);
+  position: sticky; top: 0; z-index: 20;
+}
+.wrap { width: min(1160px, calc(100% - 36px)); margin-inline: auto; }
+.topbar .wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 12px 0; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.badge {
+  width: 34px; height: 34px; background: var(--red); color: #f6efe0;
+  display: grid; place-items: center; font-weight: 700;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+}
+.brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .04em; }
+.counts { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+.top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border: 2px solid var(--ink);
+  background: var(--card); cursor: pointer; font-weight: 600;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .15s, box-shadow .15s;
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--red); color: #f6efe0; }
+.btn.teal { background: var(--turq); color: #f6efe0; }
+.btn.small { padding: 5px 10px; font-size: 13px; box-shadow: 2px 2px 0 var(--ink); }
+.btn:disabled { opacity: .6; cursor: wait; }
+
+.tabs {
+  display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap;
+}
+.tab {
+  padding: 10px 20px; border: 2px solid var(--ink); background: var(--sand-2);
+  cursor: pointer; font-weight: 600;
+}
+.tab[aria-selected="true"] {
+  background: var(--ink); color: var(--sand);
+}
+
+.panel {
+  display: none;
+  margin: 16px 0 48px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  padding: 24px;
+  box-shadow: 5px 5px 0 rgba(29, 26, 22, .12);
+}
+.panel.active { display: block; }
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px dashed var(--line);
+}
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field.span2 { grid-column: span 2; }
+.field.span4 { grid-column: span 4; }
+.field label { font-size: 12px; font-weight: 700; color: var(--ink-2); letter-spacing: .04em; }
+.field input, .field select, .field textarea {
+  border: 2px solid var(--ink); background: #fffdf7;
+  padding: 8px 11px; outline: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--red);
+}
+
+.editor-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+.editor-wrap.single { grid-template-columns: 1fr; }
+.editor-box { display: flex; flex-direction: column; gap: 8px; }
+.editor-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; color: var(--ink-2);
+}
+#write-body {
+  width: 100%; min-height: 400px; resize: vertical;
+  border: 2px solid var(--ink); background: #fffdf7;
+  padding: 18px; font-family: var(--serif); font-size: 17px; line-height: 1.95;
+  tab-size: 4;
+}
+.preview-box {
+  border: 2px solid var(--ink); background: var(--sand);
+  padding: 18px 22px; min-height: 400px; max-height: 540px; overflow: auto;
+  font-family: var(--serif); font-size: 17px; line-height: 1.95;
+  white-space: pre-wrap;
+}
+
+.dropzone {
+  border: 2px dashed var(--ink); background: var(--sand);
+  padding: 36px 20px; text-align: center; cursor: pointer;
+  transition: background-color .2s;
+}
+.dropzone.drag { background: var(--sand-2); border-color: var(--red); }
+
+.import-table {
+  width: 100%; border-collapse: collapse; margin-top: 18px;
+}
+.import-table th, .import-table td {
+  border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: middle;
+}
+.import-table th { background: var(--sand-2); font-size: 12px; }
+.import-table input, .import-table select {
+  width: 100%; border: 1px solid var(--ink); padding: 4px 8px; background: #fffdf7;
+}
+
+.gallery-admin {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px;
+}
+.g-item {
+  border: 2px solid var(--ink); background: var(--sand); overflow: hidden; display: flex; flex-direction: column;
+}
+.g-item img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.g-item .g-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.g-item .g-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; color: var(--ink-2); }
+
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 90;
+  max-width: 420px; padding: 14px 18px;
+  border: 2px solid var(--ink); background: var(--ink); color: var(--sand);
+  box-shadow: 5px 5px 0 var(--red); display: none;
+}
+.toast.show { display: block; }
+.toast a { color: var(--apricot); text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .meta-grid { grid-template-columns: 1fr 1fr; }
+  .field.span4 { grid-column: span 2; }
+  .editor-wrap { grid-template-columns: 1fr; }
+  .gallery-admin { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 540px) {
+  .meta-grid { grid-template-columns: 1fr; }
+  .field.span2, .field.span4 { grid-column: span 1; }
+  .gallery-admin { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="badge">★</div>
+      <div>
+        <h1>白杨 · 本地写作台</h1>
+        <div class="counts" id="counts-bar">正在读取文章统计…</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn small" href="http://localhost:4321/" target="_blank">打开博客预览 (4321) ↗</a>
+      <button class="btn primary small" id="btn-publish" type="button">一键发布到 GitHub</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" type="button" role="tab" data-tab="write" aria-selected="true">1. 手写发布</button>
+    <button class="tab" type="button" role="tab" data-tab="import" aria-selected="false">2. 批量导入 .txt / .md</button>
+    <button class="tab" type="button" role="tab" data-tab="gallery" aria-selected="false">3. 上传图片进画廊</button>
+    <button class="tab" type="button" role="tab" data-tab="project" aria-selected="false">4. 添加 GitHub 项目</button>
+    <button class="tab" type="button" role="tab" data-tab="manage" aria-selected="false">5. 管理已有条目</button>
+  </div>
+
+  <!-- ============ 1. 手写发布 ============ -->
+  <section class="panel active" id="panel-write">
+    <div class="meta-grid">
+      <div class="field">
+        <label for="w-section">栏目</label>
+        <select id="w-section">
+          <option value="poems">诗 (poems)</option>
+          <option value="notes">随笔 (notes)</option>
+          <option value="fiction">小说 (fiction)</option>
+          <option value="travel">行旅 (travel)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="w-date">日期（默认今天）</label>
+        <input id="w-date" type="date">
+      </div>
+      <div class="field span2">
+        <label for="w-title">标题 *</label>
+        <input id="w-title" type="text" placeholder="写下标题…">
+      </div>
+
+      <!-- 诗专属 -->
+      <div class="field sec-extra sec-poems">
+        <label for="w-theme">诗歌主题</label>
+        <select id="w-theme">
+          <option value="心绪">心绪</option>
+          <option value="山川">山川</option>
+          <option value="祈祷">祈祷</option>
+          <option value="叙事">叙事</option>
+          <option value="断章">断章</option>
+        </select>
+      </div>
+      <div class="field span3 sec-extra sec-poems" style="grid-column:span 3">
+        <label for="w-mnote">手稿按语（选填）</label>
+        <input id="w-mnote" type="text" placeholder="例如：写于夜班列车上 / 铅笔稿">
+      </div>
+
+      <!-- 随笔专属 -->
+      <div class="field sec-extra sec-notes" hidden>
+        <label for="w-mood">随笔标签</label>
+        <input id="w-mood" type="text" value="随笔" placeholder="日记 / 随笔 / 读书">
+      </div>
+
+      <!-- 小说专属 -->
+      <div class="field sec-extra sec-fiction" hidden>
+        <label for="w-chapter">章节标识</label>
+        <input id="w-chapter" type="text" placeholder="例如：第 2 / 12 章">
+      </div>
+      <div class="field sec-extra sec-fiction" hidden>
+        <label for="w-words">字数（留空自动统计）</label>
+        <input id="w-words" type="text" placeholder="自动统计">
+      </div>
+
+      <!-- 行旅专属 -->
+      <div class="field sec-extra sec-travel" hidden>
+        <label for="w-location">地点</label>
+        <input id="w-location" type="text" placeholder="例如：新疆 · 伊犁">
+      </div>
+      <div class="field span2 sec-extra sec-travel" hidden>
+        <label for="w-cover">封面图片（选填）</label>
+        <select id="w-cover"><option value="">无封面图</option></select>
+      </div>
+
+      <div class="field span4">
+        <label for="w-excerpt">摘录（选填，留空将自动抽取正文首句）</label>
+        <input id="w-excerpt" type="text" placeholder="展示在首页卡片上的一句话…">
+      </div>
+    </div>
+
+    <div class="editor-wrap" id="editor-wrap">
+      <div class="editor-box">
+        <div class="editor-head">
+          <span>正文（诗歌严格保留空格与换行；小说/随笔空一行分段）</span>
+          <span id="w-counter" style="font-family:var(--mono)">0 行 · 0 字</span>
+        </div>
+        <textarea id="write-body" placeholder="在这里开始写…"></textarea>
+      </div>
+      <div class="editor-box" id="preview-col">
+        <div class="editor-head">
+          <span>实时排版预览（汇文明朝体）</span>
+          <button class="btn small" type="button" id="toggle-preview">隐藏预览</button>
+        </div>
+        <div class="preview-box" id="w-preview"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <span style="font-size:13px;color:var(--ink-2)">保存后会直接生成 `.md` 文件到 `src/content/`，本地预览页面会自动刷新。</span>
+      <button class="btn primary" id="btn-save-write" type="button">保存并发布到本地博客</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. 批量导入 .txt / .md ============ -->
+  <section class="panel" id="panel-import">
+    <div class="meta-grid" style="margin-bottom:18px">
+      <div class="field">
+        <label for="imp-section">导入到哪个栏目</label>
+        <select id="imp-section">
+          <option value="poems">诗 (poems)</option>
+          <option value="notes">随笔 (notes)</option>
+          <option value="fiction">小说 (fiction)</option>
+          <option value="travel">行旅 (travel)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="imp-theme">默认诗歌主题</label>
+        <select id="imp-theme">
+          <option value="心绪">心绪</option>
+          <option value="山川">山川</option>
+          <option value="祈祷">祈祷</option>
+          <option value="叙事">叙事</option>
+          <option value="断章">断章</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="imp-date">默认日期（文件名无日期时使用）</label>
+        <input id="imp-date" type="date">
+      </div>
+    </div>
+
+    <div class="dropzone" id="imp-drop">
+      <strong>把 .txt 或 .md 文件拖到这里，或点击批量选择</strong>
+      <p style="margin:6px 0 0;font-size:13px;color:var(--ink-2)">会自动从文件名（如《题目_2024.5.14.txt》）或首行识别标题与日期，导入前可在下方逐条微调。</p>
+      <input id="imp-file" type="file" accept=".txt,.md" multiple hidden>
+    </div>
+
+    <div id="imp-list-wrap" hidden>
+      <table class="import-table">
+        <thead>
+          <tr>
+            <th>原文件名</th>
+            <th>标题</th>
+            <th style="width:130px">日期</th>
+            <th style="width:110px">主题</th>
+            <th>摘录</th>
+            <th style="width:70px">操作</th>
+          </tr>
+        </thead>
+        <tbody id="imp-tbody"></tbody>
+      </table>
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px">
+        <button class="btn" type="button" id="imp-clear">清空列表</button>
+        <button class="btn primary" type="button" id="imp-submit">全部导入博客</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. 上传图片进画廊 ============ -->
+  <section class="panel" id="panel-gallery">
+    <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:20px;align-items:start">
+      <div>
+        <div class="dropzone" id="gal-drop" style="padding:24px">
+          <strong>拖入照片或点击选择图片</strong>
+          <p style="margin:6px 0 0;font-size:13px;color:var(--ink-2)">支持 JPG / PNG / WebP</p>
+          <input id="gal-file" type="file" accept="image/*" hidden>
+        </div>
+        <img id="gal-preview" src="" alt="" style="display:none;width:100%;margin-top:12px;border:2px solid var(--ink);max-height:240px;object-fit:contain;background:#1d1a16">
+      </div>
+      <div class="meta-grid" style="grid-template-columns:1fr 1fr;border:0;padding:0">
+        <div class="field span2">
+          <label for="gal-title">照片标题 *</label>
+          <input id="gal-title" type="text" placeholder="例如：伊犁河的黄昏">
+        </div>
+        <div class="field">
+          <label for="gal-loc">拍摄地点</label>
+          <input id="gal-loc" type="text" placeholder="新疆 · 伊宁">
+        </div>
+        <div class="field">
+          <label for="gal-date">日期</label>
+          <input id="gal-date" type="date">
+        </div>
+        <div class="field span2">
+          <label for="gal-cap">配文说明</label>
+          <textarea id="gal-cap" rows="3" placeholder="写一句当时看见的风景或心情…"></textarea>
+        </div>
+        <div class="field span2">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input id="gal-strip" type="checkbox" checked>
+            自动压缩画质并彻底清除 GPS / EXIF 隐私信息（强烈建议）
+          </label>
+        </div>
+        <div class="field span2">
+          <button class="btn teal" id="gal-submit" type="button">保存到画廊</button>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin:32px 0 8px;border-top:2px solid var(--ink);padding-top:20px">当前画廊照片</h3>
+    <div class="gallery-admin" id="gallery-admin"></div>
+  </section>
+
+  <!-- ============ 4. 添加 GitHub 项目 ============ -->
+  <section class="panel" id="panel-project">
+    <div class="meta-grid">
+      <div class="field span3" style="grid-column:span 3">
+        <label for="p-repo">GitHub 仓库链接 *</label>
+        <input id="p-repo" type="url" placeholder="https://github.com/你的用户名/仓库名">
+      </div>
+      <div class="field" style="justify-content:flex-end">
+        <button class="btn teal" id="btn-fetch-gh" type="button">自动读取仓库信息</button>
+      </div>
+      <div class="field span2">
+        <label for="p-title">项目名称 *</label>
+        <input id="p-title" type="text" placeholder="repo-name">
+      </div>
+      <div class="field">
+        <label for="p-date">年份 / 日期</label>
+        <input id="p-date" type="text" placeholder="2026">
+      </div>
+      <div class="field">
+        <label for="p-status">状态</label>
+        <input id="p-status" type="text" value="运行中" placeholder="进行中 / 已归档">
+      </div>
+      <div class="field span2">
+        <label for="p-stack">技术栈（逗号分隔）</label>
+        <input id="p-stack" type="text" placeholder="Java, Unity, Astro">
+      </div>
+      <div class="field span2">
+        <label for="p-demo">在线演示链接（选填）</label>
+        <input id="p-demo" type="url" placeholder="https://...">
+      </div>
+      <div class="field span4">
+        <label for="p-excerpt">一句话简介</label>
+        <input id="p-excerpt" type="text" placeholder="这个项目解决了什么问题…">
+      </div>
+      <div class="field span4">
+        <label for="p-body">详细说明（支持 Markdown，选填）</label>
+        <textarea id="p-body" rows="5" placeholder="可以补充开发背景、截图说明或踩坑笔记…"></textarea>
+      </div>
+    </div>
+    <div style="margin-top:18px;display:flex;justify-content:flex-end">
+      <button class="btn primary" id="btn-save-project" type="button">添加到「代码」栏目</button>
+    </div>
+  </section>
+
+  <!-- ============ 5. 管理已有条目 ============ -->
+  <section class="panel" id="panel-manage">
+    <div style="padding:12px 16px;background:var(--sand);border-left:4px solid var(--turq);font-size:13.5px;color:var(--ink-2);margin-bottom:18px">
+      设为<strong>已隐藏</strong>的条目不会在博客首页和各栏目页面中生成；另外，直接放进 <code>src/content/</code> 里的原始 <code>.txt</code> / <code>.docx</code> 文件已自动加入 <code>.gitignore</code>，仅保留在你本地，不会推送到 GitHub 公开仓库。
+    </div>
+
+    <div class="meta-grid" style="margin-bottom:16px">
+      <div class="field">
+        <label for="mgr-section">按栏目筛选</label>
+        <select id="mgr-section">
+          <option value="all">全部栏目</option>
+          <option value="poems">诗 (poems)</option>
+          <option value="fiction">小说 (fiction)</option>
+          <option value="notes">随笔 (notes)</option>
+          <option value="travel">行旅 (travel)</option>
+          <option value="projects">代码 (projects)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mgr-vis">公开状态</label>
+        <select id="mgr-vis">
+          <option value="all">全部状态</option>
+          <option value="visible">仅看公开</option>
+          <option value="hidden">仅看已隐藏</option>
+        </select>
+      </div>
+      <div class="field span2">
+        <label for="mgr-search">搜索标题 / 摘录 / 文件名</label>
+        <input id="mgr-search" type="search" placeholder="输入关键词过滤…">
+      </div>
+    </div>
+
+    <div style="font-size:13px;color:var(--ink-2);margin-bottom:8px" id="mgr-summary">正在加载条目…</div>
+
+    <table class="import-table">
+      <thead>
+        <tr>
+          <th style="width:72px">栏目</th>
+          <th>标题与摘要</th>
+          <th style="width:110px">日期</th>
+          <th style="width:86px">状态</th>
+          <th style="width:170px">操作</th>
+        </tr>
+      </thead>
+      <tbody id="mgr-tbody"></tbody>
+    </table>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  function isoToday() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function dotDate(iso) {
+    return (iso || isoToday()).replace(/-/g, '.');
+  }
+
+  function showToast(html, ms) {
+    var el = document.getElementById('toast');
+    el.innerHTML = html;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, ms || 5000);
+  }
+
+  // 默认日期全部设成今天
+  document.getElementById('w-date').value = isoToday();
+  document.getElementById('imp-date').value = isoToday();
+  document.getElementById('gal-date').value = isoToday();
+  document.getElementById('p-date').value = String(new Date().getFullYear());
+
+  // Tab 切换
+  document.querySelectorAll('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var target = tab.dataset.tab;
+      document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + target); });
+    });
+  });
+
+  // 刷新状态、统计、画廊与封面列表
+  async function refreshStatus() {
+    var res = await fetch('/api/status');
+    var data = await res.json();
+    if (!data.ok) return;
+    var c = data.counts;
+    document.getElementById('counts-bar').textContent =
+      '诗 ' + c.poems + ' · 小说 ' + c.fiction + ' · 随笔 ' + c.notes + ' · 行旅 ' + c.travel + ' · 代码 ' + c.projects + ' · 画廊 ' + c.gallery;
+
+    var coverSel = document.getElementById('w-cover');
+    var prevVal = coverSel.value;
+    coverSel.innerHTML = '<option value="">无封面图</option>';
+    (data.images || []).forEach(function (img) {
+      var opt = document.createElement('option');
+      opt.value = '/img/' + img;
+      opt.textContent = '/img/' + img;
+      coverSel.appendChild(opt);
+    });
+    coverSel.value = prevVal;
+
+    renderGalleryAdmin(data.gallery || []);
+  }
+
+  function renderGalleryAdmin(list) {
+    var box = document.getElementById('gallery-admin');
+    box.innerHTML = '';
+    list.forEach(function (item) {
+      var card = document.createElement('div');
+      card.className = 'g-item';
+      card.innerHTML =
+        '<img src="' + item.image + '" alt="">' +
+        '<div class="g-body">' +
+        '<strong>' + item.title + '</strong>' +
+        '<div style="font-size:12.5px;color:var(--ink-2)">' + (item.caption || '') + '</div>' +
+        '<div class="g-foot"><span>' + (item.location || '') + ' ' + (item.date || '') + '</span>' +
+        '<button class="btn small" type="button">移出画廊</button></div></div>';
+      card.querySelector('button').addEventListener('click', async function () {
+        var r = await fetch('/api/gallery', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image: item.image })
+        });
+        var j = await r.json();
+        if (j.ok) {
+          showToast('已从画廊移除该条目。');
+          refreshStatus();
+        }
+      });
+      box.appendChild(card);
+    });
+  }
+
+  // 1. 手写发布逻辑
+  var wSection = document.getElementById('w-section');
+  var wBody = document.getElementById('write-body');
+  var wPreview = document.getElementById('w-preview');
+  var wCounter = document.getElementById('w-counter');
+
+  function syncSectionFields() {
+    var sec = wSection.value;
+    document.querySelectorAll('.sec-extra').forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll('.sec-' + sec).forEach(function (el) { el.hidden = false; });
+  }
+  wSection.addEventListener('change', syncSectionFields);
+  syncSectionFields();
+
+  wBody.addEventListener('input', function () {
+    var txt = wBody.value;
+    wPreview.textContent = txt;
+    var lines = txt ? txt.split('\n').length : 0;
+    var chars = txt.replace(/\s+/g, '').length;
+    wCounter.textContent = lines + ' 行 · ' + chars + ' 字';
+  });
+
+  document.getElementById('toggle-preview').addEventListener('click', function () {
+    var wrap = document.getElementById('editor-wrap');
+    var col = document.getElementById('preview-col');
+    var hide = !col.hidden;
+    col.hidden = hide;
+    wrap.classList.toggle('single', hide);
+    this.textContent = hide ? '显示预览' : '隐藏预览';
+  });
+
+  document.getElementById('btn-save-write').addEventListener('click', async function () {
+    var title = document.getElementById('w-title').value.trim();
+    var body = wBody.value;
+    if (!title || !body.trim()) {
+      showToast('请至少填写标题和正文。');
+      return;
+    }
+    var payload = {
+      section: wSection.value,
+      date: dotDate(document.getElementById('w-date').value),
+      title: title,
+      theme: document.getElementById('w-theme').value,
+      manuscriptNote: document.getElementById('w-mnote').value,
+      mood: document.getElementById('w-mood').value,
+      chapter: document.getElementById('w-chapter').value,
+      words: document.getElementById('w-words').value,
+      location: document.getElementById('w-location').value,
+      cover: document.getElementById('w-cover').value,
+      excerpt: document.getElementById('w-excerpt').value,
+      body: body
+    };
+    var res = await fetch('/api/write', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var j = await res.json();
+    if (j.ok) {
+      showToast('已保存：' + j.filePath + ' <a href="' + j.previewUrl + '" target="_blank">预览页面 ↗</a>');
+      document.getElementById('w-title').value = '';
+      document.getElementById('w-excerpt').value = '';
+      document.getElementById('w-mnote').value = '';
+      wBody.value = '';
+      wPreview.textContent = '';
+      refreshStatus();
+    } else {
+      showToast('保存失败：' + j.error);
+    }
+  });
+
+  // 2. 批量导入 .txt / .md
+  var importQueue = [];
+  var impDrop = document.getElementById('imp-drop');
+  var impFile = document.getElementById('imp-file');
+
+  impDrop.addEventListener('click', function () { impFile.click(); });
+  impDrop.addEventListener('dragover', function (e) { e.preventDefault(); impDrop.classList.add('drag'); });
+  impDrop.addEventListener('dragleave', function () { impDrop.classList.remove('drag'); });
+  impDrop.addEventListener('drop', function (e) {
+    e.preventDefault(); impDrop.classList.remove('drag');
+    handleImportFiles(e.dataTransfer.files);
+  });
+  impFile.addEventListener('change', function () { handleImportFiles(impFile.files); });
+
+  function parseFileItem(name, text) {
+    var norm = text.replace(/\r\n/g, '\n');
+    var hasFm = /^---\n[\s\S]*?\n---\n/.test(norm);
+    var base = name.replace(/\.(txt|md)$/i, '');
+    var dateMatch = base.match(/(\d{4}\.\d{1,2}(?:\.\d{1,2})?)/);
+    var date = dateMatch ? dateMatch[1] : dotDate(document.getElementById('imp-date').value);
+    var title = base.replace(/[_\s]*\d{4}\.\d{1,2}(?:\.\d{1,2})?/, '').trim() || base;
+    var firstLine = '';
+    var lines = norm.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var t = lines[i].trim();
+      if (t && t !== '---' && t !== title) { firstLine = t.slice(0, 36); break; }
+    }
+    return {
+      filename: name,
+      title: title,
+      date: date,
+      theme: document.getElementById('imp-theme').value,
+      excerpt: firstLine,
+      body: norm,
+      hasFrontmatter: hasFm,
+      rawContent: norm
+    };
+  }
+
+  async function handleImportFiles(files) {
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      if (!/\.(txt|md)$/i.test(f.name)) continue;
+      var text = await f.text();
+      importQueue.push(parseFileItem(f.name, text));
+    }
+    renderImportTable();
+  }
+
+  function renderImportTable() {
+    var wrap = document.getElementById('imp-list-wrap');
+    var tbody = document.getElementById('imp-tbody');
+    wrap.hidden = importQueue.length === 0;
+    tbody.innerHTML = '';
+    importQueue.forEach(function (item, idx) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td style="font-family:var(--mono);font-size:12px">' + item.filename + (item.hasFrontmatter ? ' <span style="color:var(--turq)">[已有头]</span>' : '') + '</td>' +
+        '<td><input type="text" value="' + item.title.replace(/"/g, '&quot;') + '"></td>' +
+        '<td><input type="text" value="' + item.date.replace(/"/g, '&quot;') + '"></td>' +
+        '<td><select><option>心绪</option><option>山川</option><option>祈祷</option><option>叙事</option><option>断章</option></select></td>' +
+        '<td><input type="text" value="' + item.excerpt.replace(/"/g, '&quot;') + '"></td>' +
+        '<td><button class="btn small" type="button">移除</button></td>';
+      var inputs = tr.querySelectorAll('input');
+      var sel = tr.querySelector('select');
+      sel.value = item.theme;
+      inputs[0].addEventListener('input', function () { item.title = this.value; });
+      inputs[1].addEventListener('input', function () { item.date = this.value; });
+      sel.addEventListener('change', function () { item.theme = this.value; });
+      inputs[2].addEventListener('input', function () { item.excerpt = this.value; });
+      tr.querySelector('button').addEventListener('click', function () {
+        importQueue.splice(idx, 1);
+        renderImportTable();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('imp-clear').addEventListener('click', function () {
+    importQueue = [];
+    renderImportTable();
+  });
+
+  document.getElementById('imp-submit').addEventListener('click', async function () {
+    if (!importQueue.length) return;
+    var res = await fetch('/api/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        section: document.getElementById('imp-section').value,
+        items: importQueue
+      })
+    });
+    var j = await res.json();
+    if (j.ok) {
+      showToast('成功导入 ' + j.count + ' 篇文章！');
+      importQueue = [];
+      renderImportTable();
+      refreshStatus();
+    } else {
+      showToast('导入失败：' + j.error);
+    }
+  });
+
+  // 3. 画廊上传（含浏览器端重绘去 EXIF/GPS）
+  var selectedPhoto = null;
+  var galDrop = document.getElementById('gal-drop');
+  var galFile = document.getElementById('gal-file');
+  var galPreview = document.getElementById('gal-preview');
+
+  galDrop.addEventListener('click', function () { galFile.click(); });
+  galDrop.addEventListener('dragover', function (e) { e.preventDefault(); galDrop.classList.add('drag'); });
+  galDrop.addEventListener('dragleave', function () { galDrop.classList.remove('drag'); });
+  galDrop.addEventListener('drop', function (e) {
+    e.preventDefault(); galDrop.classList.remove('drag');
+    if (e.dataTransfer.files[0]) loadPhoto(e.dataTransfer.files[0]);
+  });
+  galFile.addEventListener('change', function () { if (galFile.files[0]) loadPhoto(galFile.files[0]); });
+
+  function loadPhoto(file) {
+    selectedPhoto = file;
+    var reader = new FileReader();
+    reader.onload = function () {
+      galPreview.src = reader.result;
+      galPreview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+    if (!document.getElementById('gal-title').value) {
+      document.getElementById('gal-title').value = file.name.replace(/\.[^.]+$/, '');
+    }
+  }
+
+  function processImage(file, stripExif) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = function () {
+        if (!stripExif) { resolve(reader.result); return; }
+        var img = new Image();
+        img.onerror = reject;
+        img.onload = function () {
+          var maxSide = 2000;
+          var w = img.naturalWidth;
+          var h = img.naturalHeight;
+          if (Math.max(w, h) > maxSide) {
+            var scale = maxSide / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          var c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', 0.88));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById('gal-submit').addEventListener('click', async function () {
+    if (!selectedPhoto) { showToast('请先选择一张图片。'); return; }
+    var strip = document.getElementById('gal-strip').checked;
+    var dataUrl = await processImage(selectedPhoto, strip);
+    var res = await fetch('/api/gallery', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        filename: selectedPhoto.name,
+        dataUrl: dataUrl,
+        title: document.getElementById('gal-title').value,
+        location: document.getElementById('gal-loc').value,
+        date: dotDate(document.getElementById('gal-date').value),
+        caption: document.getElementById('gal-cap').value
+      })
+    });
+    var j = await res.json();
+    if (j.ok) {
+      showToast('已加入画廊！<a href="http://localhost:4321/travel/#gallery" target="_blank">去画廊查看 ↗</a>');
+      selectedPhoto = null;
+      galPreview.style.display = 'none';
+      document.getElementById('gal-title').value = '';
+      document.getElementById('gal-cap').value = '';
+      refreshStatus();
+    } else {
+      showToast('上传失败：' + j.error);
+    }
+  });
+
+  // 4. 添加 GitHub 项目
+  document.getElementById('btn-fetch-gh').addEventListener('click', async function () {
+    var raw = document.getElementById('p-repo').value.trim();
+    var m = raw.match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
+    if (!m) { showToast('请输入有效的 GitHub 仓库地址。'); return; }
+    var owner = m[1], repo = m[2].replace(/\.git$/, '');
+    document.getElementById('p-title').value = repo;
+    try {
+      var res = await fetch('https://api.github.com/repos/' + owner + '/' + repo);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var info = await res.json();
+      if (info.description) document.getElementById('p-excerpt').value = info.description;
+      if (info.language) document.getElementById('p-stack').value = info.language;
+      if (info.homepage) document.getElementById('p-demo').value = info.homepage;
+      showToast('已读取 GitHub 仓库信息！');
+    } catch (e) {
+      showToast('已填入项目名（未能从 GitHub 自动拉取简介，可手动填写）。');
+    }
+  });
+
+  document.getElementById('btn-save-project').addEventListener('click', async function () {
+    var title = document.getElementById('p-title').value.trim();
+    var repo = document.getElementById('p-repo').value.trim();
+    if (!title) { showToast('请填写项目名称。'); return; }
+    var res = await fetch('/api/project', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: title,
+        repo: repo,
+        date: document.getElementById('p-date').value,
+        status: document.getElementById('p-status').value,
+        stack: document.getElementById('p-stack').value,
+        demo: document.getElementById('p-demo').value,
+        excerpt: document.getElementById('p-excerpt').value,
+        body: document.getElementById('p-body').value
+      })
+    });
+    var j = await res.json();
+    if (j.ok) {
+      showToast('已添加到「代码」栏目！<a href="http://localhost:4321/projects/" target="_blank">查看效果 ↗</a>');
+      refreshStatus();
+    } else {
+      showToast('保存失败：' + j.error);
+    }
+  });
+
+  // 5. 管理已有条目
+  var allManageItems = [];
+
+  async function refreshManageItems() {
+    var res = await fetch('/api/items');
+    var data = await res.json();
+    if (!data.ok) return;
+    allManageItems = data.items || [];
+    renderManageTable();
+  }
+
+  function renderManageTable() {
+    var sec = document.getElementById('mgr-section').value;
+    var vis = document.getElementById('mgr-vis').value;
+    var q = document.getElementById('mgr-search').value.trim().toLowerCase();
+    var tbody = document.getElementById('mgr-tbody');
+    tbody.innerHTML = '';
+
+    var filtered = allManageItems.filter(function (item) {
+      if (sec !== 'all' && item.section !== sec) return false;
+      if (vis === 'visible' && item.hidden) return false;
+      if (vis === 'hidden' && !item.hidden) return false;
+      if (q) {
+        var hay = (item.title + ' ' + item.excerpt + ' ' + item.filename).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    var hiddenCount = allManageItems.filter(function (x) { return x.hidden; }).length;
+    document.getElementById('mgr-summary').textContent =
+      '当前显示 ' + filtered.length + ' 项（总计 ' + allManageItems.length + ' 项，其中已隐藏 ' + hiddenCount + ' 项）';
+
+    filtered.forEach(function (item) {
+      var tr = document.createElement('tr');
+      if (item.hidden) tr.style.opacity = '0.68';
+      var statusBadge = item.hidden
+        ? '<span style="display:inline-block;padding:2px 8px;border:1px solid var(--ink-3);font-size:12px;color:var(--ink-2)">已隐藏</span>'
+        : '<span style="display:inline-block;padding:2px 8px;background:var(--turq);color:#fff;font-size:12px">公开</span>';
+
+      tr.innerHTML =
+        '<td><strong>' + item.sectionLabel + '</strong></td>' +
+        '<td><div style="font-weight:600">' + item.title + '</div>' +
+        '<div style="font-size:12px;color:var(--ink-2)">' + (item.excerpt || item.filename) + '</div></td>' +
+        '<td style="font-family:var(--mono);font-size:12px">' + (item.date || '—') + '</td>' +
+        '<td>' + statusBadge + '</td>' +
+        '<td style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button class="btn small btn-toggle-hide" type="button">' + (item.hidden ? '恢复公开' : '隐藏') + '</button>' +
+        '<button class="btn small btn-del-item" type="button" style="border-color:var(--red);color:var(--red)">删除</button>' +
+        '</td>';
+
+      tr.querySelector('.btn-toggle-hide').addEventListener('click', async function () {
+        var r = await fetch('/api/items/toggle-hide', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: item.section, filename: item.filename, hidden: !item.hidden })
+        });
+        var j = await r.json();
+        if (j.ok) {
+          showToast((j.hidden ? '已隐藏：' : '已恢复公开：') + item.title);
+          refreshManageItems();
+          refreshStatus();
+        } else {
+          showToast('操作失败：' + j.error);
+        }
+      });
+
+      tr.querySelector('.btn-del-item').addEventListener('click', async function () {
+        if (!confirm('确定要永久删除《' + item.title + '》（' + item.filename + '）吗？此操作无法撤销。')) return;
+        var r = await fetch('/api/items', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: item.section, filename: item.filename })
+        });
+        var j = await r.json();
+        if (j.ok) {
+          showToast('已删除：' + item.title);
+          refreshManageItems();
+          refreshStatus();
+        } else {
+          showToast('删除失败：' + j.error);
+        }
+      });
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('mgr-section').addEventListener('change', renderManageTable);
+  document.getElementById('mgr-vis').addEventListener('change', renderManageTable);
+  document.getElementById('mgr-search').addEventListener('input', renderManageTable);
+
+  // 一键发布到 GitHub
+  document.getElementById('btn-publish').addEventListener('click', async function () {
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = '正在推送…';
+    try {
+      var res = await fetch('/api/publish', { method: 'POST' });
+      var j = await res.json();
+      showToast(j.ok ? j.message : ('推送失败：' + j.error), 7000);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '一键发布到 GitHub';
+    }
+  });
+
+  refreshStatus();
+  refreshManageItems();
+})();
+</script>
+</body>
+</html>

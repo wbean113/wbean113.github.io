@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import gallery from '../../data/gallery.json';
+
+const items = (await getCollection('travel', ({ data }) => !data.hidden)).sort((a, b) => b.data.date.localeCompare(a.data.date));
+---
+<BaseLayout title="行旅与画廊 · 白杨" active="travel">
+  <section class="page-banner">
+    <div class="page">
+      <div>
+        <div class="cyr accent">Путь и Галерея</div>
+        <h1>行旅与画廊</h1>
+        <p>路上的文字与照片。把新照片放进 public/img/ 并在 src/data/gallery.json 加一条记录即可进入画廊。</p>
+      </div>
+      <div class="stat">{items.length} 篇游记 · {gallery.length} 张照片</div>
+    </div>
+  </section>
+  <div class="atlas" aria-hidden="true"></div>
+
+  <main class="page">
+    <section class="block" style="padding-top:48px">
+      <div class="block-head">
+        <div><div class="cyr">Записки</div><h2>行旅笔记</h2></div>
+        <div class="rule"></div>
+        <span></span>
+      </div>
+      <div class="poem-grid">
+        {items.map((item) => (
+          <a class="card travel" href={`/travel/${item.id}/`}>
+            {item.data.cover && (
+              <div class="cover" style="aspect-ratio:16/10"><img src={item.data.cover} alt={item.data.title}></div>
+            )}
+            <div class="body">
+              <h3>{item.data.title}</h3>
+              <p class="excerpt">{item.data.excerpt}</p>
+              <div class="meta"><span>{item.data.location || item.data.date}</span><span class="go">→</span></div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="block" id="gallery">
+      <div class="block-head">
+        <div><div class="cyr">Галерея</div><h2>画廊</h2></div>
+        <div class="rule"></div>
+        <span class="mono muted">点击图片查看大图</span>
+      </div>
+
+      <div class="gallery-grid">
+        {gallery.map((photo) => (
+          <button
+            class="photo-card"
+            type="button"
+            data-src={photo.image}
+            data-title={photo.title}
+            data-caption={photo.caption}
+            data-loc={`${photo.location} · ${photo.date}`}
+          >
+            <div class="frame"><img src={photo.image} alt={photo.title} loading="lazy"></div>
+            <div class="cap">
+              <h3>{photo.title}</h3>
+              <p>{photo.caption}</p>
+              <span class="loc">{photo.location} · {photo.date}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="画廊大图预览">
+    <div class="lightbox-inner">
+      <img id="lb-img" src="" alt="">
+      <div class="lightbox-bar">
+        <div>
+          <strong id="lb-title" style="font-weight:400;font-size:20px"></strong>
+          <div id="lb-cap" style="font-size:14px;opacity:.8;margin-top:4px"></div>
+        </div>
+        <button class="lightbox-close" id="lb-close" type="button">关闭 [ESC]</button>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var lb = document.getElementById('lightbox');
+      var lbImg = document.getElementById('lb-img');
+      var lbTitle = document.getElementById('lb-title');
+      var lbCap = document.getElementById('lb-cap');
+      var lbClose = document.getElementById('lb-close');
+
+      function closeLb() {
+        if (lb) lb.removeAttribute('open');
+      }
+
+      document.querySelectorAll('.photo-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          if (!lb || !lbImg) return;
+          lbImg.src = card.dataset.src || '';
+          lbImg.alt = card.dataset.title || '';
+          if (lbTitle) lbTitle.textContent = card.dataset.title || '';
+          if (lbCap) lbCap.textContent = (card.dataset.loc ? card.dataset.loc + ' — ' : '') + (card.dataset.caption || '');
+          lb.setAttribute('open', '');
+        });
+      });
+
+      if (lbClose) lbClose.addEventListener('click', closeLb);
+      if (lb) lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLb(); });
+    })();
+  </script>
+</BaseLayout>

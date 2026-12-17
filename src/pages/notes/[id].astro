@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const items = await getCollection('notes', ({ data }) => !data.hidden);
+  return items.map((item) => ({ params: { id: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const { Content } = await render(item);
+---
+<BaseLayout title={`${item.data.title} · 随笔 · 白杨`} active="notes">
+  <section class="post-head">
+    <div class="page">
+      <div class="crumbs"><a href="/">首页</a> / <a href="/notes/">随笔</a></div>
+      <h1>{item.data.title}</h1>
+      <div class="cyr">Заметки</div>
+      <div class="post-meta">
+        <span>{item.data.date}</span>
+        <span>{item.data.mood}</span>
+      </div>
+    </div>
+  </section>
+  <div class="atlas" aria-hidden="true"></div>
+
+  <main class="page">
+    <article class="post">
+      <aside>
+        <dl>
+          <dt class="cyr">Дата</dt><dd>{item.data.date}</dd>
+          <dt class="cyr">Раздел</dt><dd>{item.data.mood}</dd>
+        </dl>
+      </aside>
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+  </main>
+</BaseLayout>

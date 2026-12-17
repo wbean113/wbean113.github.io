@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const poemCount = (await getCollection('poems', ({ data }) => !data.hidden)).length;
+---
+<BaseLayout title="关于 · 白杨" active="about">
+  <section class="page-banner">
+    <div class="page">
+      <div>
+        <div class="cyr accent">О себе</div>
+        <h1>关于</h1>
+        <p>白昼的构成主义与内亚阳光，夜晚的风雪与思维阁。</p>
+      </div>
+      <div class="stat">已收录诗稿 {poemCount} 首</div>
+    </div>
+  </section>
+  <div class="atlas" aria-hidden="true"></div>
+
+  <main class="page" style="padding-top:48px">
+    <div class="prose" style="max-width:44em">
+      <p>这里是你的个人博客「白杨 · ТОПОЛЬ」。你可以在 <code>src/pages/about.astro</code> 中直接修改这里的自我介绍、联系方式与版权声明。</p>
+      <blockquote>世界宽敞，而且明亮。</blockquote>
+      <p>本站采用 Astro 构建为纯静态网页，搭配汇文明朝体与日夜双场景切换，适合托管在 Cloudflare Pages 或 GitHub Pages 上长期维护。</p>
+    </div>
+  </main>
+</BaseLayout>

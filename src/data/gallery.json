@@ -1,0 +1,23 @@
+[
+  {
+    "title": "天山与白杨",
+    "location": "新疆 · 天山北麓",
+    "date": "2024",
+    "image": "/img/tianshan.jpg",
+    "caption": "阳光下的新疆杨与远方雪山，目前为示例占位图，可随时替换为你自己拍摄的照片。"
+  },
+  {
+    "title": "赛里木湖",
+    "location": "新疆 · 博尔塔拉",
+    "date": "2024",
+    "image": "/img/sayram.jpg",
+    "caption": "心之心，水之水；倒映的云杉在波浪里漂移。"
+  },
+  {
+    "title": "伊宁的蓝窗户",
+    "location": "新疆 · 伊犁",
+    "date": "2024",
+    "image": "/img/ili-house.jpg",
+    "caption": "蓝框木窗与午后阳光，可点击查看大图。"
+  }
+]

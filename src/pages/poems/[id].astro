@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const poems = (await getCollection('poems', ({ data }) => !data.hidden)).sort((a, b) => a.data.order - b.data.order);
+  return poems.map((poem, index) => ({
+    params: { id: poem.id },
+    props: {
+      poem,
+      total: poems.length,
+      prev: poems[(index - 1 + poems.length) % poems.length],
+      next: poems[(index + 1) % poems.length],
+    },
+  }));
+}
+
+const { poem, total, prev, next } = Astro.props;
+const rawBody = (poem.body || '').replace(/\r\n/g, '\n').replace(/^\n+|\n+$/g, '');
+const lineCount = rawBody ? rawBody.split('\n').length : 0;
+---
+<BaseLayout title={`${poem.data.title} · 诗 · 白杨`} active="poems">
+
+  <section class="post-head">
+    <div class="page">
+      <div class="crumbs"><a href="/">首页</a> / <a href="/poems/">诗</a> / {poem.data.theme}</div>
+      <h1>{poem.data.title}</h1>
+      <div class="cyr">Стихи · № {String(poem.data.order).padStart(2, '0')} / {total}</div>
+      <div class="post-meta">
+        <span>{poem.data.date || '未注日期'}</span>
+        <span>{lineCount} 行</span>
+        <span>{poem.data.theme}</span>
+      </div>
+    </div>
+  </section>
+  <div class="atlas" aria-hidden="true"></div>
+
+  <main class="page">
+    <article class="post">
+      <aside>
+        <dl>
+          <dt class="cyr">Дата</dt><dd>{poem.data.date || '未注日期'}</dd>
+          <dt class="cyr">Раздел</dt><dd>诗 · {poem.data.theme} · 第 {poem.data.order} / {total} 首</dd>
+          {poem.data.sourceFile && (<><dt class="cyr">Рукопись</dt><dd>原稿：{poem.data.sourceFile}</dd></>)}
+        </dl>
+      </aside>
+
+      <div>
+        <div class="verse">{rawBody}</div>
+
+        <div class="endmark" aria-hidden="true"><i></i><i></i><i></i></div>
+
+        {poem.data.manuscriptNote && (
+          <div class="note"><b>手稿按语</b>　{poem.data.manuscriptNote}</div>
+        )}
+
+        <nav class="pager" aria-label="前后篇">
+          <a href={`/poems/${prev.id}/`}><small>← 上一首</small><span>{prev.data.title}</span></a>
+          <a href={`/poems/${next.id}/`}><small>下一首 →</small><span>{next.data.title}</span></a>
+        </nav>
+      </div>
+    </article>
+  </main>
+
+</BaseLayout>

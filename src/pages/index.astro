@@ -1,0 +1,218 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const poems = (await getCollection('poems', ({ data }) => !data.hidden)).sort((a, b) => a.data.order - b.data.order);
+const fictions = await getCollection('fiction', ({ data }) => !data.hidden);
+const projects = await getCollection('projects', ({ data }) => !data.hidden);
+const travels = await getCollection('travel', ({ data }) => !data.hidden);
+const notes = await getCollection('notes', ({ data }) => !data.hidden);
+
+const sayram = poems.find((p) => p.data.title === '赛里木湖') ?? poems[0];
+const buchenwald = poems.find((p) => p.data.title === '布痕瓦尔德') ?? poems[1] ?? poems[0];
+const wanderer = poems.find((p) => p.data.title === '为流浪者而作之歌') ?? poems[2] ?? poems[0];
+
+const firstProject = projects[0];
+const firstFiction = fictions[0];
+const firstTravel = travels[0];
+const firstNote = notes[0];
+
+function snippet(text: string, maxLines = 8) {
+  return text.split('\n').slice(0, maxLines).join('\n');
+}
+---
+<BaseLayout title="白杨 · ТОПОЛЬ" active="home">
+
+  <section class="hero">
+    <div class="rays" aria-hidden="true"></div>
+    <div class="page">
+      <div class="hero-copy">
+        <span class="kicker only-day"><svg viewBox="0 0 100 100"><use href="#star"/></svg>个人博客 · 2020 — 2026</span>
+        <span class="kicker only-night">◈ 03:17 · 思维阁 / ВНУТРЕННИЙ МИР</span>
+
+        <h1 class="slogan only-day">世界宽敞，<span class="line2">而且<span class="red">明亮！</span></span></h1>
+        <h1 class="slogan only-night">从<span class="red">深处</span>，<span class="line2">向你呼救。</span></h1>
+
+        <span class="slogan-cyr cyr only-day">Мир просторен и светел</span>
+        <span class="slogan-cyr cyr only-night">DE PROFUNDIS · ИЗ ГЛУБИНЫ ВОЗЗЫВАЮ</span>
+
+        <p class="hero-lede only-day">我在这里写诗、写小说、写代码，也记下在路上看见的山、湖、人和白杨。欢迎你来。</p>
+        <p class="hero-lede only-night">白昼的确定性退潮之后，剩下风雪、未竟的体系、不愿面对的过去，以及在暗处彼此辩驳的声音。</p>
+
+        <aside class="thought-cabinet only-night" aria-label="内省">
+          <div class="tc-head"><span>[ 内省 · 审思 ]</span><span>THOUGHT CABINET</span></div>
+          <p>那些未被解决的矛盾不会消失，它们只是在夜里换了声音说话。</p>
+        </aside>
+
+        <div class="hero-cta">
+          <a class="btn primary" href={`/poems/${buchenwald.id}/`}><span class="only-day">读诗去</span><span class="only-night">步入暗夜</span> <span class="arr">→</span></a>
+          <a class="btn ghost" href="#latest">最近更新</a>
+        </div>
+      </div>
+
+      <div class="montage" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="photo"><img src="/img/tianshan.jpg" alt=""></div>
+        <svg class="star"><use href="#star"/></svg>
+        <div class="wedge cyr only-day">На запад! · 向西 →</div>
+        <div class="wedge cyr only-night">Антитезис · 反题 · 雪夜</div>
+        <div class="bar"></div>
+        <span class="tag cyr only-day">Тянь-Шань · 天山</span>
+        <span class="tag cyr only-night">СНЕГ · 无名夜雪</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="atlas" aria-hidden="true"></div>
+
+  <main class="page">
+
+    <section class="block" id="latest">
+      <div class="block-head">
+        <div><div class="cyr">Новое</div><h2>最近更新</h2></div>
+        <div class="rule"></div>
+        <a class="all" href="/poems/">全部诗稿（{poems.length}） →</a>
+      </div>
+
+      <div class="cards">
+
+        <a class="card travel wide" href={`/poems/${sayram.id}/`}>
+          <div class="cover"><img src="/img/sayram.jpg" alt="赛里木湖"></div>
+          <div class="body">
+            <svg class="corner"><use href="#corner"/></svg>
+            <div><span class="chip" style="color:var(--turq)">行旅</span><span class="chip" style="color:var(--red)">诗</span></div>
+            <h3 style="margin-top:14px">{sayram.data.title}</h3>
+            <p class="verse-peek">{snippet(sayram.body || '', 5)}</p>
+            <div class="meta"><span>{sayram.data.date || '新疆 · 博尔塔拉'}</span><span class="go">→</span></div>
+          </div>
+        </a>
+
+        <a class="card poem tall" href={`/poems/${buchenwald.id}/`}>
+          <div class="band"><span>诗</span><span class="cyr">Стихи</span></div>
+          <div class="body">
+            <h3>{buchenwald.data.title}</h3>
+            <p class="verse-peek">{snippet(buchenwald.body || '', 12)}</p>
+            <div class="meta"><span>{buchenwald.data.date || '未注日期'}</span><span class="go">→</span></div>
+          </div>
+        </a>
+
+        {firstProject && (
+          <a class="card code" href="/projects/">
+            <div class="band"><span>代码</span><span class="cyr">Код</span></div>
+            <div class="body">
+              <h3>{firstProject.data.title}</h3>
+              <p class="excerpt">{firstProject.data.excerpt}</p>
+              <div class="term"><span class="p">$</span> {firstProject.data.stack.join(' · ')}
+<span class="g">✓</span> {firstProject.data.status} · {firstProject.data.date}</div>
+              <div class="meta"><span>代码项目</span><span class="go">↗</span></div>
+            </div>
+          </a>
+        )}
+
+        {firstFiction && (
+          <a class="card fiction" href={`/fiction/${firstFiction.id}/`}>
+            <div class="band"><span>小说</span><span class="cyr">Проза</span></div>
+            <div class="body">
+              <h3>{firstFiction.data.title}</h3>
+              <p class="excerpt">{firstFiction.data.excerpt}</p>
+              <div class="meta"><span>{firstFiction.data.chapter} · {firstFiction.data.words}</span><span class="go">→</span></div>
+            </div>
+          </a>
+        )}
+
+        {firstTravel && (
+          <a class="card travel" href={`/travel/${firstTravel.id}/`}>
+            <div class="cover" style="aspect-ratio:16/10"><img src={firstTravel.data.cover || '/img/ili-house.jpg'} alt={firstTravel.data.title}></div>
+            <div class="body">
+              <h3>{firstTravel.data.title}</h3>
+              <p class="excerpt">{firstTravel.data.excerpt}</p>
+              <div class="meta"><span>{firstTravel.data.location || firstTravel.data.date}</span><span class="go">→</span></div>
+            </div>
+          </a>
+        )}
+
+        {firstNote && (
+          <a class="card notes" href={`/notes/${firstNote.id}/`}>
+            <div class="band"><span>随笔</span><span class="cyr">Заметки</span></div>
+            <div class="body">
+              <svg class="corner"><use href="#corner"/></svg>
+              <h3>{firstNote.data.title}</h3>
+              <p class="excerpt">{firstNote.data.excerpt}</p>
+              <div class="meta"><span>{firstNote.data.date}</span><span class="go">→</span></div>
+            </div>
+          </a>
+        )}
+
+        <a class="card poem" href={`/poems/${wanderer.id}/`}>
+          <div class="band"><span>诗</span><span class="cyr">Стихи</span></div>
+          <div class="body">
+            <h3>{wanderer.data.title}</h3>
+            <p class="verse-peek">{snippet(wanderer.body || '', 5)}</p>
+            <div class="meta"><span>{wanderer.data.date || '未注日期'}</span><span class="go">→</span></div>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <div><div class="cyr">Разделы</div><h2>栏目</h2></div>
+        <div class="rule"></div>
+        <span></span>
+      </div>
+
+      <div class="slogans">
+        <a class="sl a" href="/poems/">
+          <span class="zh only-day">把诗<br>写在大地上！</span>
+          <span class="zh only-night">语言在沉默处<br>折返</span>
+          <span class="row"><span><span class="name">诗</span><span class="cyr">Стихи</span></span><span class="n">{poems.length}</span></span>
+        </a>
+        <a class="sl b" href="/fiction/">
+          <span class="zh only-day">讲好每一个故事</span>
+          <span class="zh only-night">地下室与漫长的白夜</span>
+          <span class="row"><span><span class="name">小说</span><span class="cyr">Проза</span></span><span class="n">{fictions.length}</span></span>
+        </a>
+        <a class="sl c" href="/projects/">
+          <span class="zh only-day">自力更生，<br>造轮子！</span>
+          <span class="zh only-night">在混沌中<br>搭建秩序</span>
+          <span class="row"><span><span class="name">代码</span><span class="cyr">Код</span></span><span class="n">{projects.length}</span></span>
+        </a>
+        <a class="sl d" href="/travel/">
+          <span class="zh only-day">到边疆去！</span>
+          <span class="zh only-night">穿过风雪</span>
+          <span class="row"><span><span class="name">行旅</span><span class="cyr">Путь</span></span><span class="n">{travels.length}</span></span>
+        </a>
+        <a class="sl e" href="/notes/">
+          <span class="zh only-day">好好写字，天天向上</span>
+          <span class="zh only-night">未竟的体系与断片</span>
+          <span class="row"><span><span class="name">随笔</span><span class="cyr">Заметки</span></span><span class="n" style="color:var(--red)">{notes.length} →</span></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="about">
+      <div class="portrait" aria-hidden="true">
+        <svg viewBox="0 0 280 260" preserveAspectRatio="xMidYMid slice">
+          <rect width="280" height="260" fill="#1f8a86"/>
+          <circle cx="170" cy="110" r="70" fill="#eaa233"/>
+          <polygon points="0,260 0,180 280,60 280,120 60,260" fill="#1d1a16"/>
+          <polygon points="0,260 120,200 280,260" fill="#c8321e"/>
+          <g transform="translate(40 40) scale(.5)" fill="#c8321e"><polygon points="50,3 61,38 98,38 68,60 79,95 50,73 21,95 32,60 2,38 39,38"/></g>
+          <g fill="#f6efe0"><rect x="210" y="70" width="4" height="150"/><ellipse cx="212" cy="110" rx="9" ry="44"/><rect x="236" y="96" width="3" height="124"/><ellipse cx="237.5" cy="128" rx="7" ry="34"/></g>
+        </svg>
+      </div>
+      <div class="txt">
+        <h2>你好，我是 ____<small class="cyr">Привет! · 关于我</small></h2>
+        <p>（示例）写诗，写小说，也写代码；去过天山，也去过很多没有名字的地方。所有 51 首诗稿已经按原稿断行与空格完整导入，其余栏目也已备好模板。</p>
+        <div class="links">
+          <a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="/poems/">全部诗稿</a>
+          <a href="/about/">关于页面</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</BaseLayout>
